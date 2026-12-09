@@ -1,24 +1,27 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Python</title><link rel="stylesheet" href="app.css"></head>
+<meta name="theme-color" content="#080F20"><meta name="color-scheme" content="dark">
+<title>CS Code</title><link rel="stylesheet" href="app.css"></head>
 <body>
 <header>
-  <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-  <span id="title">Python</span>
-  <label class="btn">Open file<input id="file" type="file" accept=".py,.ipynb,.txt" hidden></label>
-  <button class="btn" id="run" disabled>Run</button>
-  <button class="btn" id="runall" hidden>Run all</button>
-  <button class="btn" id="clear">Clear</button>
+  <span class="brand">CS Code</span>
+  <span id="title" class="file" title=""></span>
+  <span id="state" class="state loading" role="status" aria-live="polite"><span class="led" aria-hidden="true"></span><span class="state-text">Loading</span></span>
+  <div class="actions">
+    <label class="btn file-btn">Open file<input id="file" type="file" accept=".py,.ipynb,.txt"></label>
+    <button class="btn primary" id="run" disabled>Run</button>
+    <button class="btn" id="runall" hidden>Run all</button>
+    <button class="btn" id="clear">Clear</button>
+  </div>
 </header>
 <main>
-  <textarea id="code" spellcheck="false" aria-label="Code editor"># Write Python here or open a .py file, then Run
-import numpy as np
+  <textarea id="code" spellcheck="false" aria-label="Code editor">import numpy as np
 print("Hello from Python", np.__version__)
 </textarea>
   <div id="out" aria-live="polite"></div>
 </main>
 <section id="nb" hidden></section>
-<form id="repl"><span>&gt;&gt;&gt;</span><input id="line" autocomplete="off" aria-label="Python prompt" disabled></form>
+<form id="repl"><span aria-hidden="true">&gt;&gt;&gt;</span><input id="line" autocomplete="off" aria-label="Python prompt" disabled></form>
 <script src="pyodide/pyodide.js"></script>
 <script src="app.js"></script>
 </body></html>
