@@ -60,6 +60,17 @@ async def _run_cell(src):
         return "\\x00" + "".join(traceback.format_list(fr)) + "".join(traceback.format_exception_only(type(e), e))
     return None if r is None else repr(r)
 `);
+  py.runPython(`
+import builtins, js
+def _cs_input(prompt=""):
+    prompt = str(prompt)
+    v = js.prompt(prompt.strip() or "Enter a value")
+    if v is None:
+        raise KeyboardInterrupt("Input cancelled")
+    print(prompt + v)
+    return v
+builtins.input = _cs_input
+`);
   write('Ready · Python '+py.runPython('import sys;sys.version.split()[0]')+'\n','sys');
   setBusy(false);setState('ready','Ready');
 }
