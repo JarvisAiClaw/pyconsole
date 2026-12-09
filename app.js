@@ -10,7 +10,9 @@ async function boot(){
   await py.loadPackage(['numpy','pandas','matplotlib','micropip']);
   try{await py.runPythonAsync(`
 import micropip
-await micropip.install([f"{__import__('js').location.href.rsplit('/',1)[0]}/pyodide/{w}" for w in ["seaborn-0.13.2-py3-none-any.whl","et_xmlfile-2.0.0-py3-none-any.whl","openpyxl-3.1.5-py2.py3-none-any.whl"]], deps=False)
+_b = __import__('js').location.href.split('?')[0].rsplit('/',1)[0] + '/pyodide/'
+for _w in ["et_xmlfile-2.0.0-py3-none-any.whl","openpyxl-3.1.5-py2.py3-none-any.whl","seaborn-0.13.2-py3-none-any.whl"]:
+    await micropip.install(_b + _w)
 `)}catch(e){write('Optional extras (seaborn, openpyxl) unavailable\n','sys')}
   await py.runPythonAsync(`
 import matplotlib
