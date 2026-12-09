@@ -15,8 +15,10 @@
   </div>
 </header>
 <main>
-  <textarea id="code" spellcheck="false" aria-label="Code editor">import numpy as np
-print("Hello from Python", np.__version__)
+  <textarea id="code" spellcheck="false" aria-label="Code editor">import sys
+import numpy as np
+print("Python", sys.version.split()[0])
+print("NumPy", np.__version__)
 </textarea>
   <div id="out" aria-live="polite"></div>
 </main>
