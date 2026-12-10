@@ -60,7 +60,7 @@ async function boot(){
   write('Loading Python…\n','sys');
   py=await loadPyodide({indexURL:'pyodide/',stdout:t=>write(t+'\n'),stderr:t=>{
     if(/font cache|temporary cache directory/i.test(t))return;
-    write(t+'\n','err');
+    write(t+'\n',/Warning\b|^\s*warnings\.warn\(/.test(t)?'warn':'err');
   },stdin:()=>{const v=window.prompt('input()');return v===null?'':v}});
   write('Loading numpy, pandas, matplotlib…\n','sys');
   await py.loadPackage(['numpy','pandas','matplotlib','micropip']);

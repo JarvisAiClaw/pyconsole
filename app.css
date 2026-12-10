@@ -158,3 +158,5 @@ main{flex:1;display:flex;gap:12px;min-height:0;padding:12px}
 .html-out th,.html-out td{padding:4px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .html-out thead th,.html-out tbody th{color:var(--text,#F6F9FF);font-weight:600}
 .html-out tbody tr:hover{background:rgba(246,249,255,.04)}
+
+#out .warn,.cout .warn{color:#E8C170;opacity:.85}
