@@ -32,14 +32,15 @@ window.showHTML=function(h){
 };
 const COURSE_FILES=["Data/bookworm_central.csv","Data/bwc_monthly_spends.csv","Data/cathedral_leisure.csv","Data/test_scores.csv","Data/tickets.csv","Data/unclean_data.csv","Data/weather_data.csv","Images/logo.png","Styles/baltic_style.mplstyle"];
 function putFile(path,bytes){
-  const parts=path.split('/');let d='';
-  for(const p of parts.slice(0,-1)){d+=(d?'/':'')+p;try{py.FS.mkdirTree(d)}catch(e){}}
+  if(path[0]!=='/')path=py.FS.cwd()+'/'+path;
+  const dir=path.slice(0,path.lastIndexOf('/'));
+  if(dir)py.FS.mkdirTree(dir);
   py.FS.writeFile(path,bytes);
 }
 async function loadCourseFiles(){
   await Promise.all(COURSE_FILES.map(async f=>{
     try{const r=await fetch('Resources/'+f);if(!r.ok)return;const b=new Uint8Array(await r.arrayBuffer());
-      putFile('Resources/'+f,b);putFile('/home/'+f,b);}catch(e){}
+      putFile('Resources/'+f,b);putFile('/home/'+f,b);}catch(e){console.warn('course file',f,e)}
   }));
 }
 function pkgMsg(m){const s=String(m);if(/already loaded|No new packages/i.test(s))return;write(s+'\n','sys')}
