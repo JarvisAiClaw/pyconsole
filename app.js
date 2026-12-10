@@ -1,3 +1,16 @@
+document.getElementById('file').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';
+  for(const f of files){
+    if(/\.ipynb$/i.test(f.name)){let t=await f.text();try{openNotebook(JSON.parse(t))}catch(err){write('Could not read notebook: '+err+'\n','errbox');continue}
+      titleEl.textContent=f.name;titleEl.title=f.name;continue}
+    if(/\.(py|txt)$/i.test(f.name)){showEditor();code.value=await f.text();
+      titleEl.textContent=f.name;titleEl.title=f.name;write('Opened '+f.name+'\n','sys');continue}
+    if(!py){write('Python is still loading. Add '+f.name+' again in a moment.\n','sys');continue}
+    const b=new Uint8Array(await f.arrayBuffer());putFile(f.name,b);putFile('Resources/Data/'+f.name,b);
+    write('Added '+f.name+'\n','sys');
+  }
+});
+
 const out=document.getElementById('out'),code=document.getElementById('code'),run=document.getElementById('run'),line=document.getElementById('line');
 const nbEl=document.getElementById('nb'),mainEl=document.querySelector('main'),replEl=document.getElementById('repl'),runAll=document.getElementById('runall');
 const titleEl=document.getElementById('title'),stateEl=document.getElementById('state'),clearBtn=document.getElementById('clear');
@@ -12,6 +25,23 @@ window.showPlot=function(b64){
     if(o!==out){const r=i.getBoundingClientRect(),b=nbEl.getBoundingClientRect();if(r.bottom>b.bottom||r.top<b.top)i.scrollIntoView({block:'nearest'})}
   }));
 };
+window.showHTML=function(h){
+  const n=sanitize(String(h));if(!n)return;n.querySelectorAll('style').forEach(x=>x.remove());
+  const w=document.createElement('div');w.className='html-out';w.appendChild(n);
+  const o=target||out;o.appendChild(w);o.scrollTop=o.scrollHeight;
+};
+const COURSE_FILES=["Data/bookworm_central.csv","Data/bwc_monthly_spends.csv","Data/cathedral_leisure.csv","Data/test_scores.csv","Data/tickets.csv","Data/unclean_data.csv","Data/weather_data.csv","Images/logo.png","Styles/baltic_style.mplstyle"];
+function putFile(path,bytes){
+  const parts=path.split('/');let d='';
+  for(const p of parts.slice(0,-1)){d+=(d?'/':'')+p;try{py.FS.mkdirTree(d)}catch(e){}}
+  py.FS.writeFile(path,bytes);
+}
+async function loadCourseFiles(){
+  await Promise.all(COURSE_FILES.map(async f=>{
+    try{const r=await fetch('Resources/'+f);if(!r.ok)return;const b=new Uint8Array(await r.arrayBuffer());
+      putFile('Resources/'+f,b);putFile('/home/'+f,b);}catch(e){}
+  }));
+}
 function pkgMsg(m){const s=String(m);if(/already loaded|No new packages/i.test(s))return;write(s+'\n','sys')}
 
 function setState(kind,text){stateEl.className='state '+kind;stateEl.querySelector('.state-text').textContent=text}
@@ -58,7 +88,13 @@ async def _run_cell(src):
         import traceback
         fr = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<cell>"]
         return "\\x00" + "".join(traceback.format_list(fr)) + "".join(traceback.format_exception_only(type(e), e))
-    return None if r is None else repr(r)
+    if r is None: return None
+    if hasattr(r, "_repr_html_"):
+        try:
+            h = r._repr_html_()
+            if h: return "\\x01" + h
+        except Exception: pass
+    return repr(r)
 `);
   py.runPython(`
 import builtins, js
@@ -70,7 +106,17 @@ def _cs_input(prompt=""):
     print(prompt + v)
     return v
 builtins.input = _cs_input
+def _cs_display(*objs, **kw):
+    for o in objs:
+        h = None
+        if hasattr(o, "_repr_html_"):
+            try: h = o._repr_html_()
+            except Exception: h = None
+        if h: js.showHTML(h)
+        else: print(repr(o) if not isinstance(o, str) else o)
+builtins.display = _cs_display
 `);
+  await loadCourseFiles();
   write('Ready · Python '+py.runPython('import sys;sys.version.split()[0]')+'\n','sys');
   setBusy(false);setState('ready','Ready');
 }
@@ -159,7 +205,7 @@ async function runCell(c){
       src=src.split('\n').map(l=>/^\s*%%?[A-Za-z]|^\s*!/.test(l)?'# '+l:l).join('\n');
       await py.loadPackagesFromImports(src,{messageCallback:pkgMsg});
       const r=await py.globals.get('_run_cell')(src);
-      if(typeof r==='string'&&r[0]==='\x00'){write(r.slice(1),'errbox');failed=true}else if(r!==undefined&&r!==null)write(r+'\n','res');
+      if(typeof r==='string'&&r[0]==='\x00'){write(r.slice(1),'errbox');failed=true}else if(typeof r==='string'&&r[0]==='\x01'){showHTML(r.slice(1))}else if(r!==undefined&&r!==null)write(r+'\n','res');
       await py.runPythonAsync('import matplotlib.pyplot as plt\nif plt.get_fignums(): plt.show()');
     }
   }catch(e){write(String(e.message||e).replace(/^[\s\S]*?(File "<exec>"|Traceback)/,'$1')+'\n','errbox');failed=true}

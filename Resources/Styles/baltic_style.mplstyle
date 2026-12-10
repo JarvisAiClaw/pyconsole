@@ -1,0 +1,33 @@
+# AXES
+axes.titlesize : 18
+axes.labelsize : 16
+axes.edgecolor: 0, 0, 0.51, 1.0
+axes.facecolor: 1, 1, 1, 1.0
+axes.prop_cycle : cycler('color', ['62358C', 'F49B00', 'E5005B', '15B2FF', '000033', '878787'])
+
+# TICKS
+xtick.labelsize : 12
+ytick.labelsize : 12
+
+
+# GRID
+axes.grid : True
+grid.alpha : 0.7
+grid.linestyle : --
+grid.linewidth : 0.6
+
+# LINES
+lines.linewidth : 3
+lines.color : 0.98, 0.53, 0.14, 1.0
+lines.markerfacecolor : 0.229, 0, 0.91
+lines.markersize : 20
+
+# FIGURE OUTPUT 
+figure.figsize  : 7, 5
+figure.dpi : 150
+savefig.dpi : 200
+figure.edgecolor: 0, 0, 0.51, 1.0
+figure.facecolor: 1, 1, 1, 1.0
+
+# SCATTER PLOT
+scatter.marker : .
